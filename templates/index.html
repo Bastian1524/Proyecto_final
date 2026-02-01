@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>TravelBot</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <div class="page">
+    <div class="card">
+      <div class="header">
+        <div class="logo">🤖</div>
+        <div>
+          <div class="title">TravelBot</div>
+          <div class="subtitle">Asistente de búsqueda de vuelos</div>
+        </div>
+      </div>
+
+      <div id="chat" class="chat">
+        <div class="msg bot">
+          <div class="bubble">
+            Hola, bienvenido a TravelBot 👋<br/>
+            Escríbeme algo como:<br/>
+            <b>“Comprar 3 billetes de Quito a Madrid con Iberia para el 15 de octubre”</b>
+          </div>
+          <div class="meta">Bot</div>
+        </div>
+      </div>
+
+      <div class="composer">
+        <input id="mensaje" type="text" placeholder="Escribe tu mensaje..." autocomplete="off">
+        <button id="btnEnviar">Enviar</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const chat = document.getElementById("chat");
+    const input = document.getElementById("mensaje");
+    const btn = document.getElementById("btnEnviar");
+
+    function addMsg(text, who) {
+      const wrap = document.createElement("div");
+      wrap.className = `msg ${who}`;
+
+      const bubble = document.createElement("div");
+      bubble.className = "bubble";
+      bubble.textContent = text;
+
+      const meta = document.createElement("div");
+      meta.className = "meta";
+      meta.textContent = who === "user" ? "Tú" : "Bot";
+
+      wrap.appendChild(bubble);
+      wrap.appendChild(meta);
+      chat.appendChild(wrap);
+      chat.scrollTop = chat.scrollHeight;
+    }
+
+    async function enviar() {
+      const mensaje = input.value.trim();
+      if (!mensaje) return;
+
+      // Mensaje del usuario
+      addMsg(mensaje, "user");
+      input.value = "";
+      input.focus();
+
+      try {
+        const res = await fetch("/chat", {
+          method: "POST",
+          headers: {"Content-Type": "application/json"},
+          body: JSON.stringify({ mensaje })
+        });
+
+        const data = await res.json();
+
+        // Respuesta del bot
+        addMsg(data.respuesta, "bot");
+
+        // ✅ JSON COMO EN COLAB (Out[28])
+        const prettyJSON = JSON.stringify(data.datos, null, 2);
+        addMsg("Out[28]:\n" + prettyJSON, "bot");
+
+      } catch (e) {
+        addMsg("Ups, hubo un error conectando con el servidor.", "bot");
+      }
+    }
+
+    btn.addEventListener("click", enviar);
+    input.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") enviar();
+    });
+  </script>
+</body>
+</html>
